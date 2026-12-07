@@ -139,9 +139,10 @@ function AddToCart({ p, block }: { p: Product; block?: boolean }) {
         type="button"
         onClick={onClick}
         className={clsx(
-          'grid shrink-0 overflow-hidden rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition-[background-color,scale] duration-300 active:scale-[0.98] motion-reduce:transition-none',
+          'grid shrink-0 overflow-hidden rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition-[background-color,scale] ease-out active:scale-[0.98] motion-reduce:transition-none',
           'gap-2',
-          added ? 'bg-success' : 'bg-primary hover:bg-primary-dark',
+          // Hover/press respond quickly; the green "added" swap keeps a slower, deliberate fade.
+          added ? 'bg-success duration-300' : 'bg-primary duration-100 hover:bg-primary-dark',
           block && 'w-full max-[380px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-[13px]',
         )}
       >
