@@ -17,7 +17,7 @@ export function ViewToggle() {
       <span
         aria-hidden
         className={clsx(
-          'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-sm transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
+          'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-sm transition-transform duration-[330ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
           state.view === 'list' && 'translate-x-full',
         )}
       />
