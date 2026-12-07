@@ -13,6 +13,7 @@
   --color-primary-soft: #e5f0f7;
   --color-sale: #55af30;
   --color-sale-text: #4a9e28;
+  --color-success: #3b8121; /* 4.8:1 with white text */
   --color-badge: #a3b9c9;
   --color-panel: #ebf0f4;
   --color-section: #f9f9f9;
@@ -104,7 +105,18 @@ input[type='number'] {
   animation: heart-ghost 900ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 
+/* Check mark drawing itself in the "Lagt i kurven" button */
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
+}
+.animate-check-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: check-draw 320ms 140ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up, .skeleton { animation: none; }
+  .animate-check-draw path { animation: none; stroke-dashoffset: 0; }
   .animate-heart-ghost { display: none; }
 }

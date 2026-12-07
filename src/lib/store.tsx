@@ -14,10 +14,9 @@ type Store = {
   setSort: (sort: SortKey) => void
   setView: (view: FilterState['view']) => void
   cart: number
-  addToCart: (name: string) => void
+  addToCart: () => void
   favorites: Set<string>
   toggleFavorite: (id: string) => void
-  toast: { id: number; text: string } | null
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -26,7 +25,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<FilterState>(() => stateFromUrl(window.location.search))
   const [cart, setCart] = useState(0)
   const [favorites, setFavorites] = useState<Set<string>>(new Set())
-  const [toast, setToast] = useState<Store['toast']>(null)
   const pushNext = useRef(false)
 
   // Keep the URL in sync. Category changes create history entries (so "back" works); filter tweaks replace.
@@ -64,10 +62,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setSort = useCallback((sort: SortKey) => setState((s) => ({ ...s, sort })), [])
   const setView = useCallback((view: FilterState['view']) => setState((s) => ({ ...s, view })), [])
 
-  const addToCart = useCallback((name: string) => {
-    setCart((c) => c + 1)
-    setToast({ id: Date.now(), text: `${name} er lagt i kurven` })
-  }, [])
+  const addToCart = useCallback(() => setCart((c) => c + 1), [])
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites((f) => {
@@ -78,15 +73,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 3000)
-    return () => clearTimeout(t)
-  }, [toast])
-
   const value = useMemo(
-    () => ({ state, setCategory, toggle, setRange, clearFacet, clearAll, setSort, setView, cart, addToCart, favorites, toggleFavorite, toast }),
-    [state, setCategory, toggle, setRange, clearFacet, clearAll, setSort, setView, cart, addToCart, favorites, toggleFavorite, toast],
+    () => ({ state, setCategory, toggle, setRange, clearFacet, clearAll, setSort, setView, cart, addToCart, favorites, toggleFavorite }),
+    [state, setCategory, toggle, setRange, clearFacet, clearAll, setSort, setView, cart, addToCart, favorites, toggleFavorite],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

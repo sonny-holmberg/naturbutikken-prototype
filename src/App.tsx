@@ -3,7 +3,7 @@ import { ActiveFilters } from './components/ActiveFilters'
 import { Breadcrumb } from './components/Breadcrumb'
 import { CategoryNav } from './components/CategoryNav'
 import { FilterPanel } from './components/FilterPanel'
-import { Header, Toast } from './components/Header'
+import { Header } from './components/Header'
 import { MobileBar } from './components/MobileBar'
 import { ProductGrid } from './components/ProductGrid'
 import { ResultCount, SortSelect, ViewToggle } from './components/Toolbar'
@@ -30,7 +30,7 @@ export default function App() {
             <div className="mt-8 px-3">
               <CategoryNav key={state.cat ?? 'root'} />
             </div>
-            <FilterPanel key={`${state.cat}-${state.sub}`} className="sticky top-4 mt-8 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain" />
+            <FilterPanel key={`${state.cat}-${state.sub}`} className="sticky top-18 mt-8 max-h-[calc(100dvh-5.5rem)]" />
           </aside>
 
           <div className="min-w-0">
@@ -54,7 +54,6 @@ export default function App() {
           </div>
         </div>
       </main>
-      <Toast />
     </>
   )
 }

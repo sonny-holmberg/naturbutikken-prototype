@@ -1,11 +1,12 @@
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
-  Aperture, Backpack, Binoculars, Camera, Eye, Heart, Link2, Microscope, Moon, ShoppingCartPlus,
+  Aperture, Backpack, Binoculars, Camera, Check, Eye, Heart, Link2, Microscope, Moon, ShoppingCartPlus,
   Smartphone, Sparkles, Telescope, Thermometer, ZoomIn, type LucideIcon,
 } from 'lucide-react'
 import { brandLabel, featureLabels, useLabels } from '../lib/filters'
 import { asset, formatPrice, formatWeight } from '../lib/format'
+import { flyToCart } from '../lib/flyToCart'
 import { useStore } from '../lib/store'
 import type { Product } from '../data/products'
 
@@ -37,13 +38,14 @@ export function ProductImage({ p, className }: { p: Product; className?: string 
         src={asset(`img/products/${p.image}.webp`)}
         alt=""
         loading="lazy"
+        data-fly-source
         className={clsx('h-full w-full object-contain mix-blend-multiply', className)}
       />
     )
   }
   const Icon = placeholderIcon[p.sub] ?? Binoculars
   return (
-    <div className={clsx('flex h-full w-full flex-col items-center justify-center gap-2 text-[#b8c4ce]', className)}>
+    <div data-fly-source className={clsx('flex h-full w-full flex-col items-center justify-center gap-2 text-[#b8c4ce]', className)}>
       <Icon className="size-1/4" strokeWidth={1.2} aria-hidden />
       <span className="text-[11px] tracking-wide">Billede på vej</span>
     </div>
@@ -116,18 +118,44 @@ function Price({ p, large }: { p: Product; large?: boolean }) {
 
 function AddToCart({ p, block }: { p: Product; block?: boolean }) {
   const { addToCart } = useStore()
+  // Timestamp of the latest add (0 = idle). Used as a key so the check redraws on every click.
+  const [added, setAdded] = useState(0)
+  const timer = useRef<number>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const source = e.currentTarget.closest('article')?.querySelector('[data-fly-source]')
+    setAdded(Date.now())
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setAdded(0), 2200)
+    // The count ticks up when the item lands in the basket.
+    flyToCart(source).then(addToCart)
+  }
+
+  const layer = 'col-start-1 row-start-1 flex items-center justify-center gap-[inherit] transition duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none'
   return (
-    <button
-      type="button"
-      onClick={() => addToCart(p.name)}
-      className={clsx(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition hover:bg-primary-dark active:scale-[0.98]',
-        block && 'w-full max-[380px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-[13px]',
-      )}
-    >
-      Tilføj til kurv
-      <ShoppingCartPlus className="size-4" aria-hidden />
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={onClick}
+        className={clsx(
+          'grid shrink-0 overflow-hidden rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition-[background-color,scale] duration-300 active:scale-[0.98] motion-reduce:transition-none',
+          'gap-2',
+          added ? 'bg-success' : 'bg-primary hover:bg-primary-dark',
+          block && 'w-full max-[380px]:gap-1.5 max-[380px]:px-2 max-[380px]:text-[13px]',
+        )}
+      >
+        <span aria-hidden={!!added} className={clsx(layer, added ? '-translate-y-4 opacity-0' : 'translate-y-0 opacity-100 delay-75')}>
+          <ShoppingCartPlus className="size-4" aria-hidden />
+          Tilføj til kurv
+        </span>
+        <span aria-hidden={!added} className={clsx(layer, added ? 'translate-y-0 opacity-100 delay-75' : 'translate-y-4 opacity-0')}>
+          {added ? <Check key={added} className="animate-check-draw size-4" strokeWidth={2.75} aria-hidden /> : <Check className="size-4" aria-hidden />}
+          Lagt i kurven
+        </span>
+      </button>
+      <span role="status" className="sr-only">{added ? `${p.name} er lagt i kurven` : ''}</span>
+    </>
   )
 }
 
