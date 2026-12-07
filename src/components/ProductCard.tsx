@@ -39,7 +39,7 @@ export function ProductImage({ p, className }: { p: Product; className?: string 
         alt=""
         loading="lazy"
         data-fly-source
-        className={clsx('h-full w-full object-contain mix-blend-multiply', className)}
+        className={clsx('h-full w-full object-contain mix-blend-multiply transition-transform duration-300 ease-out motion-safe:group-hover:scale-110', className)}
       />
     )
   }
@@ -170,7 +170,7 @@ export function ProductCard({ p, view }: { p: Product; view: 'grid' | 'list' }) 
 
   if (view === 'list') {
     return (
-      <article className="flex gap-3 rounded-2xl bg-card p-1.5 sm:gap-8">
+      <article className="group flex gap-3 rounded-2xl bg-card p-1.5 sm:gap-8">
         <div className="relative w-32 shrink-0 sm:w-52">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-card-img">
             <ProductImage p={p} className="p-3" />
@@ -193,7 +193,7 @@ export function ProductCard({ p, view }: { p: Product; view: 'grid' | 'list' }) 
   }
 
   return (
-    <article className="@container flex h-full flex-col rounded-2xl bg-card p-1.5">
+    <article className="group @container flex h-full flex-col rounded-2xl bg-card p-1.5">
       <div className="relative">
         <div className="relative aspect-[1.02] overflow-hidden rounded-xl bg-card-img">
           <ProductImage p={p} className="p-6 sm:p-8" />
