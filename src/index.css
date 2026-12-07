@@ -79,6 +79,68 @@ input[type='number'] {
   }
 }
 
+/* Sticky top/bottom strips inside the filter panel's scroller. They keep the same 8px gap
+   above and below the rows as at the sides (2px panel padding + 4px scrollbar gutter + 2px
+   scroller padding), and their inverted corners round rows off as they scroll under the edge.
+   Corner radius = panel radius (16px) - inset (8px), so it is concentric with the panel. */
+.scroll-edge {
+  --edge: 8px;
+  position: sticky;
+  z-index: 10;
+  height: var(--edge);
+  flex-shrink: 0;
+  background: var(--color-panel);
+}
+.scroll-edge-top { top: 0; }
+.scroll-edge-bottom { bottom: 0; }
+.scroll-edge::before,
+.scroll-edge::after {
+  content: '';
+  position: absolute;
+  width: var(--edge);
+  height: var(--edge);
+  pointer-events: none;
+}
+.scroll-edge::before { left: 0; }
+.scroll-edge::after { right: 0; }
+.scroll-edge-top::before,
+.scroll-edge-top::after { top: 100%; }
+.scroll-edge-bottom::before,
+.scroll-edge-bottom::after { bottom: 100%; }
+.scroll-edge-top::before { background: radial-gradient(circle at 100% 100%, transparent calc(var(--edge) - 0.5px), var(--color-panel) var(--edge)); }
+.scroll-edge-top::after { background: radial-gradient(circle at 0 100%, transparent calc(var(--edge) - 0.5px), var(--color-panel) var(--edge)); }
+.scroll-edge-bottom::before { background: radial-gradient(circle at 100% 0, transparent calc(var(--edge) - 0.5px), var(--color-panel) var(--edge)); }
+.scroll-edge-bottom::after { background: radial-gradient(circle at 0 0, transparent calc(var(--edge) - 0.5px), var(--color-panel) var(--edge)); }
+
+/* Fades that extend from the edge strips into the scroll area. Shown only while content is
+   hidden in that direction (data-more-above/below are set by useScrollFades). The gradient
+   runs from the exact panel colour to the same colour at 0 alpha, so no grey creeps in. */
+.scroll-fade {
+  position: absolute;
+  inset-inline: 0;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms;
+  --fade-from: var(--color-panel);
+  --fade-to: rgb(from var(--color-panel) r g b / 0);
+}
+.scroll-edge-top .scroll-fade {
+  top: 100%;
+  background: linear-gradient(to bottom, var(--fade-from), var(--fade-to));
+}
+.scroll-edge-bottom .scroll-fade {
+  bottom: 100%;
+  background: linear-gradient(to top, var(--fade-from), var(--fade-to));
+}
+[data-more-above] > .scroll-edge-top .scroll-fade,
+[data-more-below] > .scroll-edge-bottom .scroll-fade {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-fade { transition: none; }
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }

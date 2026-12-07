@@ -1,7 +1,7 @@
 import * as Accordion from '@radix-ui/react-accordion'
 import clsx from 'clsx'
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { products } from '../data/products'
 import { applyFilters, facets, inScope, optionCounts, type FacetDef } from '../lib/filters'
 import { useStore } from '../lib/store'
@@ -32,9 +32,9 @@ export function FilterSections() {
       {visible.map((f) => {
         const active = isActive(f, state)
         return (
-          <Accordion.Item key={f.key} value={f.key} className="rounded-xl bg-section">
+          <Accordion.Item key={f.key} value={f.key} className="rounded-lg bg-section">
             <Accordion.Header className="relative flex">
-              <Accordion.Trigger className="group flex min-h-12 flex-1 items-center justify-between rounded-xl px-3 text-left text-[16px] font-medium text-ink">
+              <Accordion.Trigger className="group flex min-h-12 flex-1 items-center justify-between rounded-lg px-3 text-left text-[16px] font-medium text-ink">
                 <span className="flex items-center gap-2">
                   {f.label}
                   {active && f.kind !== 'range' && (
@@ -90,12 +90,78 @@ export function FilterSections() {
   )
 }
 
+const VIEWPORT_GAP = 16
+const MIN_HEIGHT = 280
+
+/**
+ * Caps a sticky panel's height so it always ends inside the window: before it sticks
+ * (still lower on the page) it shrinks to the space left below it, and once stuck it
+ * fills the window under the sticky offset.
+ */
+function useFitToViewport<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let frame = 0
+    const fit = () => {
+      frame = 0
+      const stickyTop = parseFloat(getComputedStyle(el).top) || 0
+      const top = Math.max(el.getBoundingClientRect().top, stickyTop)
+      const available = window.innerHeight - top - VIEWPORT_GAP
+      el.style.maxHeight = `${Math.max(available, MIN_HEIGHT)}px`
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit)
+    }
+    fit()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [])
+  return ref
+}
+
+/**
+ * Marks a scroller with data-more-above / data-more-below while content is hidden in that
+ * direction, so CSS can fade the edges in only when there is something to scroll to.
+ * Content height changes when accordion sections open/close, so it is observed too.
+ */
+function useScrollFades<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = () => {
+      el.toggleAttribute('data-more-above', el.scrollTop > 1)
+      el.toggleAttribute('data-more-below', el.scrollTop + el.clientHeight < el.scrollHeight - 1)
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    for (const child of el.children) ro.observe(child)
+    return () => {
+      el.removeEventListener('scroll', update)
+      ro.disconnect()
+    }
+  }, [])
+  return ref
+}
+
 export function FilterPanel({ className }: { className?: string }) {
   const { state, clearAll } = useStore()
   const anyActive = facets.some((f) => isActive(f, state))
+  const ref = useFitToViewport<HTMLElement>()
+  const scrollRef = useScrollFades<HTMLDivElement>()
   return (
-    <section aria-labelledby="filter-heading" className={clsx('flex flex-col overflow-hidden rounded-2xl bg-panel px-0.5 py-1', className)}>
-      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <section ref={ref} aria-labelledby="filter-heading" className={clsx('flex flex-col overflow-hidden rounded-2xl bg-panel px-0.5', className)}>
+      <div ref={scrollRef} className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className="scroll-edge scroll-edge-top" aria-hidden><div className="scroll-fade" /></div>
       <div className="flex items-center justify-between px-3 py-3">
         <h2 id="filter-heading" className="flex items-center gap-2 font-display text-[22px] font-medium">
           <SlidersHorizontal className="size-5" strokeWidth={1.6} aria-hidden />
@@ -111,6 +177,7 @@ export function FilterPanel({ className }: { className?: string }) {
         </button>
       </div>
       <FilterSections />
+      <div className="scroll-edge scroll-edge-bottom" aria-hidden><div className="scroll-fade" /></div>
       </div>
     </section>
   )

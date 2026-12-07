@@ -22,10 +22,12 @@ export default function App() {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-[1400px] px-4 pt-4 pb-16 lg:px-8 lg:pt-8">
+      <main className="mx-auto max-w-[1400px] px-4 pt-4 pb-16 lg:px-8 lg:pt-8 lg:pb-0">
         <h1 className="sr-only">{title}</h1>
         <div className="lg:grid lg:grid-cols-[minmax(300px,340px)_1fr] lg:gap-8">
-          <aside className="hidden lg:block" aria-label="Kategorier og filtre">
+          {/* The aside runs to the page bottom (padding lives inside the columns, not on main),
+              so the sticky filter panel is never pushed up under the header at the end of the page. */}
+          <aside className="hidden lg:block lg:pb-4" aria-label="Kategorier og filtre">
             <Breadcrumb />
             <div className="mt-8 px-3">
               <CategoryNav key={state.cat ?? 'root'} />
@@ -33,7 +35,7 @@ export default function App() {
             <FilterPanel key={`${state.cat}-${state.sub}`} className="sticky top-18 mt-8 max-h-[calc(100dvh-5.5rem)]" />
           </aside>
 
-          <div className="min-w-0">
+          <div className="min-w-0 lg:pb-16">
             <div className="mb-3 lg:hidden">
               <Breadcrumb />
             </div>
