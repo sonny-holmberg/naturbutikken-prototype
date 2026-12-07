@@ -94,7 +94,8 @@ export function FilterPanel({ className }: { className?: string }) {
   const { state, clearAll } = useStore()
   const anyActive = facets.some((f) => isActive(f, state))
   return (
-    <section aria-labelledby="filter-heading" className={clsx('rounded-2xl bg-panel p-1', className)}>
+    <section aria-labelledby="filter-heading" className={clsx('flex flex-col overflow-hidden rounded-2xl bg-panel px-0.5 py-1', className)}>
+      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="flex items-center justify-between px-3 py-3">
         <h2 id="filter-heading" className="flex items-center gap-2 font-display text-[22px] font-medium">
           <SlidersHorizontal className="size-5" strokeWidth={1.6} aria-hidden />
@@ -110,6 +111,7 @@ export function FilterPanel({ className }: { className?: string }) {
         </button>
       </div>
       <FilterSections />
+      </div>
     </section>
   )
 }

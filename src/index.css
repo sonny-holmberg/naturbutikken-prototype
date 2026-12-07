@@ -46,6 +46,38 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
+/* Minimal scrollbar that sits inside the filter panel's padding.
+   The gutter is reserved on both sides so left/right spacing always match:
+   2px panel padding + 4px gutter + 2px gap = 8px each side. */
+.thin-scroll {
+  padding-inline: 2px;
+  scrollbar-gutter: stable both-edges;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 12px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgb(31 31 32 / 0.18);
+  border-radius: 9999px;
+}
+.thin-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgb(31 31 32 / 0.32);
+}
+.thin-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+/* Firefox has no ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(31 31 32 / 0.25) transparent;
+  }
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
