@@ -17,7 +17,7 @@ export function ViewToggle() {
       <span
         aria-hidden
         className={clsx(
-          'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none',
+          'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-sm transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
           state.view === 'list' && 'translate-x-full',
         )}
       />
@@ -30,12 +30,12 @@ export function ViewToggle() {
             aria-pressed={on}
             onClick={() => setView(value)}
             className={clsx(
-              'relative z-10 flex h-8 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs transition-colors duration-300 sm:text-[13px]',
+              'relative z-10 flex h-8 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs transition-colors duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] sm:text-[13px]',
               'text-[#4b4b4b]',
               !on && 'hover:text-primary',
             )}
           >
-            <Icon className={clsx('size-[13px] overflow-visible transition-[color,stroke-width] duration-300', on ? 'stroke-[1.5] text-primary' : 'stroke-1')} />
+            <Icon className={clsx('size-[13px] overflow-visible transition-[color,stroke-width] duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)]', on ? 'stroke-[1.5] text-primary' : 'stroke-1')} />
             {label}
           </button>
         )
